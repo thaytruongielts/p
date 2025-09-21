@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matching Drag and Drop - Shuffled</title>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .container {
+            display: flex;
+            justify-content: space-around;
+            width: 80%;
+            margin: auto;
+        }
+        .list {
+            width: 45%;
+            padding: 10px;
+            border: 2px solid #ccc;
+            min-height: 400px;
+            background-color: #f9f9f9;
+        }
+        .draggable {
+            background-color: #e0f7fa;
+            border: 1px solid #00acc1;
+            padding: 10px;
+            margin: 5px;
+            cursor: move;
+            text-align: center;
+        }
+        .droppable {
+            background-color: #e8f5e9;
+            border: 1px solid #43a047;
+            padding: 10px;
+            margin: 5px;
+            min-height: 30px;
+            text-align: center;
+        }
+        .match-correct {
+            background-color: #a5d6a7 !important;
+            border-color: #2e7d32 !important;
+        }
+        #shuffle-btn {
+            display: block;
+            margin: 10px auto;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Matching Drag and Drop</h1>
+    <p>Kéo các từ ở cột "Từ vựng/Cụm từ" sang các ô trống phù hợp ở cột "Paraphrase".</p>
+    <button id="shuffle-btn">Xáo trộn</button>
+
+    <div class="container">
+        <div class="list">
+            <h2>Từ vựng/Cụm từ</h2>
+            <div id="drag-source">
+                <div class="draggable" data-target="a">a possible security problem</div>
+                <div class="draggable" data-target="b">The cost of M-Pesa</div>
+                <div class="draggable" data-target="c">An international service similar to M-Pesa</div>
+                <div class="draggable" data-target="d">the fact that most Kenyans do not have a bank account</div>
+                <div class="draggable" data-target="e">biggest</div>
+                <div class="draggable" data-target="f">credited by</div>
+                <div class="draggable" data-target="g">tea companies</div>
+                <div class="draggable" data-target="h">dominated</div>
+                <div class="draggable" data-target="i">Most Kenyans working in urban areas have relatives in rural areas.</div>
+                <div class="draggable" data-target="j">most of the people... have used it to send small amounts of money</div>
+                <div class="draggable" data-target="k">M-Pesa can only be used by people using one phone network.</div>
+                <div class="draggable" data-target="l">M-Pesa can be used to buy products and services.</div>
+                <div class="draggable" data-target="m">The GSM Association is a consumer organisation.</div>
+            </div>
+        </div>
+        <div class="list">
+            <h2>Paraphrase</h2>
+            <div id="drop-targets">
+                <div class="droppable" data-id="a">the only danger is sending cash to the wrong mobile number</div>
+                <div class="droppable" data-id="b">A commission of up to 170 shillings</div>
+                <div class="droppable" data-id="c">Kenyans in the UK to send money home</div>
+                <div class="droppable" data-id="d">more than 80% of people are excluded from the formal financial sector</div>
+                <div class="droppable" data-id="e">biggest mobile operator</div>
+                <div class="droppable" data-id="f">hand over the cash to a registered agent who credits</div>
+                <div class="droppable" data-id="g">tea companies</div>
+                <div class="droppable" data-id="h">the multibillion pound international cash transfer industry long dominated by companies</div>
+                <div class="droppable" data-id="i">urban Kenyans supporting relatives in rural areas</div>
+                <div class="droppable" data-id="j">mostly in tiny denominations</div>
+                <div class="droppable" data-id="k">even someone on a different mobile network</div>
+                <div class="droppable" data-id="l">make purchases</div>
+                <div class="droppable" data-id="m">represents more than 700 mobile operators</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+    <script>
+    $(function() {
+        // Function để xáo trộn các phần tử
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Khởi tạo các draggable
+        function initDraggables() {
+            $(".draggable").draggable({
+                revert: "invalid",
+                cursor: "move"
+            });
+
+            $(".droppable").droppable({
+                accept: ".draggable",
+                drop: function(event, ui) {
+                    var draggableId = $(ui.draggable).data("target");
+                    var droppableId = $(this).data("id");
+
+                    if (draggableId === droppableId) {
+                        $(ui.draggable).detach().appendTo(this).draggable('disable').css({
+                            position: 'static',
+                            width: '100%'
+                        }).addClass('match-correct');
+                        $(this).droppable('disable');
+                        alert("Đúng rồi! 🎉");
+                    } else {
+                        alert("Chưa đúng, hãy thử lại.");
+                        $(ui.draggable).draggable('option', 'revert', true);
+                    }
+                }
+            });
+        }
+
+        // Xáo trộn ban đầu khi tải trang
+        var draggableItems = $("#drag-source .draggable").get();
+        shuffle(draggableItems);
+        $.each(draggableItems, function(i, item) {
+            $("#drag-source").append(item);
+        });
+
+        // Khởi tạo draggable/droppable lần đầu
+        initDraggables();
+    });
+    </script>
+</body>
+</html>
